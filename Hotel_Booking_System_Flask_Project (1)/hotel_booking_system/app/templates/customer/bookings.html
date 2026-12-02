@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}My bookings | StayEase{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">YOUR TRAVEL PLANS</p><h1>My bookings</h1><p class="muted">View and manage your hotel reservations.</p></div>
+{% if bookings %}
+<div class="table-wrap"><table><thead><tr><th>Booking</th><th>Hotel / room</th><th>Dates</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for b in bookings %}
+<tr><td><strong>{{ b.reference }}</strong><small>{{ b.created_at }}</small></td><td>{{ b.hotel_name }}<small>{{ b.room_type }} · {{ b.city }}</small></td><td>{{ b.check_in }}<small>to {{ b.check_out }}</small></td><td>₩{{ "{:,.0f}".format(b.total_price) }}</td><td><span class="status {{ b.status }}">{{ b.status }}</span></td><td>{% if b.status in ['pending','confirmed'] %}<form method="post" action="{{ url_for('customer.cancel_booking', booking_id=b.id) }}" data-confirm="Cancel this booking?"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="link-button danger-text">Cancel</button></form>{% else %}—{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty-state"><h3>No bookings yet</h3><p>Once you reserve a room, it will appear here.</p><a class="btn btn-primary" href="{{ url_for('customer.index') }}">Find a hotel</a></div>{% endif %}
+{% endblock %}
