@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard | StayEase{% endblock %}
+{% block content %}
+<div class="page-heading admin-heading"><div><p class="eyebrow">CONTROL CENTRE</p><h1>Admin dashboard</h1><p class="muted">Manage hotel inventory and customer reservations.</p></div><div class="admin-links"><a class="btn btn-outline" href="{{ url_for('admin.hotels') }}">Manage hotels</a><a class="btn btn-primary" href="{{ url_for('admin.rooms') }}">Manage rooms</a></div></div>
+<div class="stats-grid">
+  <div class="stat-card"><span>Active hotels</span><strong>{{ stats.hotels }}</strong></div>
+  <div class="stat-card"><span>Active rooms</span><strong>{{ stats.rooms }}</strong></div>
+  <div class="stat-card"><span>Total bookings</span><strong>{{ stats.bookings }}</strong></div>
+  <div class="stat-card"><span>Customers</span><strong>{{ stats.customers }}</strong></div>
+</div>
+<div class="section-heading"><div><p class="eyebrow">RESERVATION ACTIVITY</p><h2>Recent bookings</h2></div></div>
+<div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Hotel / room</th><th>Stay</th><th>Total</th><th>Status</th><th>Update status</th></tr></thead><tbody>
+{% for b in bookings %}
+<tr><td><strong>{{ b.reference }}</strong></td><td>{{ b.customer_name }}<small>{{ b.email }}</small></td><td>{{ b.hotel_name }}<small>{{ b.room_type }}</small></td><td>{{ b.check_in }}<small>to {{ b.check_out }}</small></td><td>₩{{ "{:,.0f}".format(b.total_price) }}</td><td><span class="status {{ b.status }}">{{ b.status }}</span></td><td><form class="status-form" method="post" action="{{ url_for('admin.update_booking', booking_id=b.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><select name="status">{% for s in ['pending','confirmed','cancelled','completed'] %}<option value="{{ s }}" {% if b.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button class="btn btn-small btn-outline">Save</button></form></td></tr>
+{% else %}<tr><td colspan="7">No bookings have been made yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

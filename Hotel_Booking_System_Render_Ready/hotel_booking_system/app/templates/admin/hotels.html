@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Manage hotels | StayEase{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">ADMINISTRATION</p><h1>Manage hotels</h1><p class="muted">Add hotels and control which listings are visible to customers.</p></div>
+<div class="admin-form-card"><h2>Add a hotel</h2><form method="post" class="admin-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<label>Hotel name<input name="name" required></label><label>City<input name="city" required></label><label>Address<input name="address" required></label><label class="wide">Image URL (optional)<input name="image_url" type="url"></label><label class="wide">Description<textarea name="description" required rows="3"></textarea></label><button class="btn btn-primary">Add hotel</button></form></div>
+<div class="table-wrap"><table><thead><tr><th>Hotel</th><th>City</th><th>Address</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for h in hotels %}<tr><td><strong>{{ h.name }}</strong></td><td>{{ h.city }}</td><td>{{ h.address }}</td><td>{{ 'Active' if h.active else 'Hidden' }}</td><td><form method="post" action="{{ url_for('admin.toggle_hotel',hotel_id=h.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="link-button">{{ 'Hide' if h.active else 'Activate' }}</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

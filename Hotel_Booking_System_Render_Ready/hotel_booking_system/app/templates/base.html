@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}StayEase | Hotel Booking{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('customer.index') }}"><span class="brand-mark">S</span> StayEase</a>
+  <nav>
+    <a href="{{ url_for('customer.index') }}">Find a stay</a>
+    {% if session.get('user_id') %}
+      {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin.dashboard') }}">Admin</a>
+      {% else %}
+        <a href="{{ url_for('customer.my_bookings') }}">My bookings</a>
+      {% endif %}
+      <span class="nav-user">Hi, {{ session.get('name') }}</span>
+      <form class="inline-form" method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="link-button" type="submit">Sign out</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Sign in</a>
+      <a class="nav-cta" href="{{ url_for('auth.register') }}">Create account</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-list">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div><strong>StayEase</strong><span>Find a place that feels like yours.</span></div>
+  <small>Software Engineering Project · Hotel Booking System · Educational prototype</small>
+</footer>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ room.room_type }} | StayEase{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('customer.index') }}">Home</a> / {{ room.hotel_name }} / {{ room.room_type }}</div>
+<div class="detail-layout">
+  <div>
+    <div class="detail-image" style="background-image:url('{{ room.image_url or "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200" }}')"></div>
+    <p class="eyebrow">{{ room.city }} · {{ room.hotel_name }}</p>
+    <h1 class="detail-title">{{ room.room_type }}</h1>
+    <p class="muted">{{ room.address }}</p>
+    <p class="detail-description">{{ room.description }}</p>
+    <div class="feature-row"><span>♧ Capacity: {{ room.capacity }} guests</span><span>✦ Free Wi-Fi</span><span>✓ Private bathroom</span></div>
+    <h3>About the hotel</h3><p class="muted">{{ room.hotel_description }}</p>
+  </div>
+  <aside class="booking-box">
+    <p class="eyebrow">YOUR RESERVATION</p>
+    <div class="booking-price">₩{{ "{:,.0f}".format(room.price_per_night) }} <small>/ night</small></div>
+    <form method="post" action="{{ url_for('customer.book', room_id=room.id) }}" class="stack-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label>Check-in<input type="date" name="check_in" min="{{ today }}" value="{{ request.args.get('check_in','') }}" required></label>
+      <label>Check-out<input type="date" name="check_out" min="{{ today }}" value="{{ request.args.get('check_out','') }}" required></label>
+      <label>Guests<select name="guests">{% for n in range(1,room.capacity+1) %}<option value="{{ n }}" {% if request.args.get('guests','1')|int == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+      <button class="btn btn-primary full">Confirm booking</button>
+    </form>
+    <p class="tiny muted">Availability is checked again when you confirm. Payment is simulated in this class prototype.</p>
+  </aside>
+</div>
+{% endblock %}
